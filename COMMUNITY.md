@@ -72,6 +72,13 @@ TODO: A list of CONTRIBUTORS is generated below using contributors.yml located i
 	<tbody>
 		<tr>
             <td align="center">
+                <a href="https://github.com/natalialuzuriaga">
+                    <img src="https://avatars.githubusercontent.com/u/29980737?v=4" width="100;" alt="natalialuzuriaga"/>
+                    <br />
+                    <sub><b>Natalia Luzuriaga</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/kmsheikh">
                     <img src="https://avatars.githubusercontent.com/u/116920219?v=4" width="100;" alt="kmsheikh"/>
                     <br />
@@ -83,13 +90,6 @@ TODO: A list of CONTRIBUTORS is generated below using contributors.yml located i
                     <img src="https://avatars.githubusercontent.com/u/194465296?v=4" width="100;" alt="isaac-rtc"/>
                     <br />
                     <sub><b>Isaac Guzman</b></sub>
-                </a>
-            </td>
-            <td align="center">
-                <a href="https://github.com/natalialuzuriaga">
-                    <img src="https://avatars.githubusercontent.com/u/29980737?v=4" width="100;" alt="natalialuzuriaga"/>
-                    <br />
-                    <sub><b>Natalia Luzuriaga</b></sub>
                 </a>
             </td>
             <td align="center">
@@ -106,6 +106,15 @@ TODO: A list of CONTRIBUTORS is generated below using contributors.yml located i
                     <sub><b>decause-gov</b></sub>
                 </a>
             </td>
+            <td align="center">
+                <a href="https://github.com/meganforbes">
+                    <img src="https://avatars.githubusercontent.com/u/6516857?v=4" width="100;" alt="meganforbes"/>
+                    <br />
+                    <sub><b>meganforbes</b></sub>
+                </a>
+            </td>
+		</tr>
+		<tr>
             <td align="center">
                 <a href="https://github.com/DinneK">
                     <img src="https://avatars.githubusercontent.com/u/63877492?v=4" width="100;" alt="DinneK"/>
