@@ -1,23 +1,37 @@
 ---
 permalink: /
-layout:
-title: Home
-tags: website
-eleventyNavigation:
-parent: website
-key: website-home
-order: 1
-description: DSACMS Year in Review Prototype
 eleventyExcludeFromCollections: true
 ---
-{#- The original DSACMS report. Per-project pages are built by projects.njk. -#}
+{#- The main page shows the project named in src/_data/site.json.
+    Every project also has its own page at /<slug>/ (see projects.njk). -#}
+{%- if homeProject -%}
 {%- set yir = {
   name: "",
-  eyebrow: "Open Source Program Office at the Centers for Medicare & Medicaid Services",
-  description: "DSACMS Year in Review Prototype",
-  year: "2026",
-  showLocations: true,
+  eyebrow: homeProject.eyebrow,
+  description: homeProject.description,
+  year: homeProject.year,
+  showLocations: homeProject.showLocations,
   modulePath: "./metrics-data.js",
-  dataUrl: "data/metrics_2026-01-01_to_2026-12-09.json"
+  dataUrl: "data/" ~ homeProject.slug ~ "/" ~ homeProject.dataFile
 } -%}
 {% include "year-in-review.njk" %}
+{%- else -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Year in Review</title>
+<style>body{font:17px/1.6 -apple-system,'Segoe UI',sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem;color:#1B2A22;background:#E8F0E4}a{color:#1E4633}</style>
+</head>
+<body>
+<h1>Year in Review</h1>
+<p>The main report ({{ site.home }}) has no data yet. Project reports:</p>
+<ul>
+{%- for project in projects %}
+  <li><a href="./{{ project.slug }}/">{{ project.name }}</a></li>
+{%- endfor %}
+</ul>
+</body>
+</html>
+{%- endif %}

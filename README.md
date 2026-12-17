@@ -120,7 +120,7 @@ Generate a snapshot for one project with `--project` (or the `PROJECT` environme
 python3 scripts/generate_metrics.py --project dominosignal 2026-01-01 2026-12-09
 ```
 
-The output goes to `metrics_data/data/<project>/`, keyed by source. Eleventy then builds a page for each project that has data at `/<project>/`, using that project's newest snapshot (or `data_file` in its config). The root page still shows the DSACMS snapshot set in `src/index.njk`. With `exclude_bots` (on by default), commits and committers from bot accounts such as `dependabot[bot]` are left out. Without `--project`, the script still reads `sources/repository_sources.json` as before.
+The output goes to `metrics_data/data/<project>/`, keyed by source. Eleventy then builds a page for each project that has data at `/<project>/`, using that project's newest snapshot (or `data_file` in its config). The main page (`/`) shows the project named by `home` in `src/_data/site.json` (currently `jh-ospo`), so generate that project's data before deploying. With `exclude_bots` (on by default), commits and committers from bot accounts such as `dependabot[bot]` are left out. Without `--project`, the script still reads `sources/repository_sources.json` as before.
 
 `repository_sources.json` contain the list of GitHub organizations to retrieve data as well as repository `exclude` list to filter out excluded repositories. The site aggregates the configured organizations; update `DATA_FILE` in [src/metrics-data.js](src/metrics-data.js) to point it at the generated file.
 

@@ -1,0 +1,10 @@
+{
+  "display_name": "JH-OSPO",
+  "eyebrow": "Johns Hopkins Open Source Program Office",
+  "description": "Johns Hopkins OSPO Year in Review",
+  "exclude_bots": true,
+  "show_locations": true,
+  "sources": [
+    { "org": "JH-OSPO", "exclude": [] }
+  ]
+}
