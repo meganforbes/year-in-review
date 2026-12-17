@@ -1,103 +1,27 @@
-# Year-in-Review
+# Year in Review
 
-Generates a prototype "Year in Review" report of Open Source activity and impact in the public DSACMS GitHub organization.
+A scrollable "Year in Review" page that celebrates the open source activity of projects on campus. It pulls public GitHub metrics (commits, committers, stars, watchers, forks, merged pull requests and contributor locations) and turns them into an animated page for each project.
 
-## About the Project
+## Where this comes from
 
-This repository calculates GitHub metrics from publicly available data and turns them into a scrollable page with fun animations, celebrating and rewarding the people who contribute to DSACMS's open source projects.
+This repository is adapted from [DSACMS/year-in-review](https://github.com/DSACMS/year-in-review), created by the Open Source Program Office at the Centers for Medicare & Medicaid Services. For the latest version of the original code, please go directly to [their repository](https://github.com/DSACMS/year-in-review).
 
-### Project Vision
+The changes here add per-project reports: each project can be a single repository, a whole GitHub organization, or a mix of both, and each gets its own page.
 
-<!-- TODO: What is the vision for this project? -->
-
-It's the vision of this project to provide a comprehensive, performant, and trustworthy platform to transform the way that the CMS enterprise shares and uses data.
-
-### Project Mission
-
-<!-- TODO: Write a mission statement for this project. -->
-
-The goal of the project is to prototype a Year-in-Review website to highlight yearly Open Source achievements at DSACMS. The inspiration for this project comes from other Open Source offices with similar initiatives to share and inspire Open Source collaboration.
-
-### Agency Mission
-
-<!-- TODO: Must include since this is an agency-led project -->
-
-This aligns with the overarching mission to enable the CMS Enterprise to drive innovation in data sharing so that beneficiaries and their healthcare partners have the data they need to make informed decisions about their healthcare.
-
-### Team Mission
-
-<!-- TODO: Must include since this is an agency-led project -->
-
-This aligns with the mission of the Open Source Program Office to define and implement programs, policies, and projects that guide organizational open source efforts.
-
-## Core Team
-
-A list of core team members responsible for the code and documentation in this repository can be found in [COMMUNITY.md](COMMUNITY.md).
-
-## Repository Structure
+## Repository structure
 
 ```
 .
+├── projects/            one folder per project, each with a project.json
 ├── scripts/
-│   ├── github_metrics.py
-│   └── generate_metrics.py
-├── sources/
-│   └── repository_sources.json
-├── metrics_data/
-│   └── data/
-└── src/
-    ├── index.njk
-    ├── metrics-data.js
-    └── _includes/
+│   ├── generate_metrics.py
+│   └── github_metrics.py
+├── metrics_data/data/   generated data, one folder per project
+├── src/                 the Eleventy site
+└── tests/
 ```
 
-- `sources/repository_sources.json` lists the GitHub organizations to fetch and their per-organization `exclude` lists.
-- `scripts/generate_metrics.py` reads that configuration and writes one combined JSON snapshot keyed by organization.
-- `scripts/github_metrics.py` retrieves metrics for each configured organization and skips excluded repositories.
-- `metrics_data/data/` holds those JSON snapshots. `src/metrics-data.js` picks one (via `DATA_FILE`) to populate the static site.
-
-## Development and Software Delivery Lifecycle
-
-<!-- This section provides an overview of how this project typically manages code changes and delivers software updates. It is intended to help contributors understand the general flow of work, not to set mandatory procedures. Programs and teams may adjust these practices to meet their own requirements, governance structures, or release schedules. -->
-
-Project team members with write access work directly in this repository. External contributors follow the same general workflow but submit changes through a fork and cannot merge their own pull requests. Additional guidance for contributing is available in:
-[CONTRIBUTING.md](./CONTRIBUTING.md).
-
-This project aligns with the organization’s common approach to versioning, preparing releases, and communicating updates. Rather than restating those details here, please refer to the OSPO Release Guidelines:
-
-[Release Guidelines (OSPO Guide)](https://dsacms.github.io/ospo-guide/outbound/release-guidelines/)
-
-These guidelines outline agency-wide expectations for semantic versioning, release candidates, GitHub releases, and associated review and communication practices. Individual projects may follow this model in full or tailor it to their operational needs.
-
-## Local Development
-
-Install dependencies, then run the site:
-
-```
-npm install
-npm run dev
-```
-
-This starts Eleventy in serve mode and rebuilds on changes.
-
-To generate a new metrics snapshot, install the Python dependencies, set a `GH_TOKEN` with access to the configured organizations, then run:
-
-```
-pip install -r requirements.txt
-export GH_TOKEN=<your_token>
-python3 scripts/generate_metrics.py <start_date> <end_date>
-```
-
-Dates use `YYYY-MM-DD` format, e.g.:
-
-```
-export GH_TOKEN=<your_token>
-python3 scripts/generate_metrics.py 2025-08-07 2026-08-07
-```
-
-`end_date` is optional and defaults to today. The output is written to `metrics_data/data/` as one object keyed by organization.
-
-### Reports for more than one project
+## Adding a project
 
 Each project gets its own folder under `projects/` with a `project.json`. A source is either a whole GitHub organization or a single repository, and a project can mix both:
 
@@ -105,6 +29,7 @@ Each project gets its own folder under `projects/` with a `project.json`. A sour
 {
   "display_name": "dominoSignal",
   "eyebrow": "Fertig Lab",
+  "description": "dominoSignal Year in Review",
   "exclude_bots": true,
   "show_locations": true,
   "sources": [
@@ -114,91 +39,39 @@ Each project gets its own folder under `projects/` with a `project.json`. A sour
 }
 ```
 
-Generate a snapshot for one project with `--project` (or the `PROJECT` environment variable):
+- `exclude` leaves out repositories from an organization. Only public repositories are counted.
+- `exclude_bots` (on by default) leaves out commits and committers from bot accounts such as `dependabot[bot]`.
+- `show_locations` shows contributors' self-reported GitHub profile locations. Set it to `false` to hide them.
+
+## Generating data
+
+Install the Python dependencies and set a GitHub token (a fine-grained token with read-only access to public repositories is enough):
 
 ```
+pip install -r requirements.txt
+export GH_TOKEN=<your_token>          # PowerShell: $env:GH_TOKEN = "<your_token>"
 python3 scripts/generate_metrics.py --project dominosignal 2026-01-01 2026-12-09
 ```
 
-The output goes to `metrics_data/data/<project>/`, keyed by source. Eleventy then builds a page for each project that has data at `/<project>/`, using that project's newest snapshot (or `data_file` in its config). The main page (`/`) shows the project named by `home` in `src/_data/site.json` (currently `jh-ospo`), so generate that project's data before deploying. With `exclude_bots` (on by default), commits and committers from bot accounts such as `dependabot[bot]` are left out. Without `--project`, the script still reads `sources/repository_sources.json` as before.
+Dates use `YYYY-MM-DD`. The end date is optional and defaults to today. The output goes to `metrics_data/data/<project>/`. Large organizations can take an hour or more; the script waits automatically when it nears GitHub's rate limit.
 
-`repository_sources.json` contain the list of GitHub organizations to retrieve data as well as repository `exclude` list to filter out excluded repositories. The site aggregates the configured organizations; update `DATA_FILE` in [src/metrics-data.js](src/metrics-data.js) to point it at the generated file.
+## Building the site
 
-## Coding Style and Linters
+```
+npm install
+npm run dev
+```
 
-<!-- TODO - Add the repo's linting and code style guidelines -->
+Eleventy builds a page for each project that has data at `/<project>/`, using that project's newest data file (or `data_file` in its config). The main page (`/`) shows the project named by `home` in `src/_data/site.json` (currently `jh-ospo`).
 
-Each application has its own linting and testing guidelines. Lint and code tests are run on each commit, so linters and tests should be run locally before committing.
+Pushing to `main` deploys the site to GitHub Pages through `.github/workflows/deploy.yml`.
 
-<!--
-## Branching Model
+## Tests
 
-TODO - with example below:
-This project follows [trunk-based development](https://trunkbaseddevelopment.com/), which means:
+```
+python -m unittest discover -s tests -v
+```
 
-* Make small changes in [short-lived feature branches](https://trunkbaseddevelopment.com/short-lived-feature-branches/) and merge to `main` frequently.
-* Be open to submitting multiple small pull requests for a single ticket (i.e. reference the same ticket across multiple pull requests).
-* Treat each change you merge to `main` as immediately deployable to production. Do not merge changes that depend on subsequent changes you plan to make, even if you plan to make those changes shortly.
-* Ticket any unfinished or partially finished work.
-* Tests should be written for changes introduced, and adhere to the text percentage threshold determined by the project.
+## License
 
-This project uses **continuous deployment** using [Github Actions](https://github.com/features/actions) which is configured in the [./github/workflows](.github/workflows) directory.
-
-Pull-requests are merged to `main` and the changes are immediately deployed to the development environment. Releases are created to push changes to production.
--->
-
-## Contributing
-
-Thank you for considering contributing to an Open Source project of the US Government! For more information about our contribution guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Community
-
-The {{ cookiecutter.project_name }} team is taking a community-first and open source approach to the product development of this tool. We believe government software should be made in the open and be built and licensed such that anyone can download the code, run it themselves without paying money to third parties or using proprietary software, and use it as they will.
-
-We know that we can learn from a wide variety of communities, including those who will use or will be impacted by the tool, who are experts in technology, or who have experience with similar technologies deployed in other spaces. We are dedicated to creating forums for continuous conversation and feedback to help shape the design and development of the tool.
-
-We also recognize capacity building as a key part of involving a diverse open source community. We are doing our best to use accessible language, provide technical and process documents, and offer support to community members with a wide variety of backgrounds and skillsets.
-
-### Community Guidelines
-
-Principles and guidelines for participating in our open source community can be found in [COMMUNITY.md](COMMUNITY.md). Please read them before joining or starting a conversation in this repo or one of the channels listed below. All community members and participants are expected to adhere to the community guidelines and code of conduct when participating in community spaces including: code repositories, communication channels and venues, and events.
-
-<!--
-## Governance
-Information about how the **{project_name}** community is governed may be found in [GOVERNANCE.md](GOVERNANCE.md).
-
-<!--
-## Feedback
-If you have ideas for how we can improve or add to our capacity building efforts and methods for welcoming people into our community, please let us know at **{contact email}**. If you would like to comment on the tool itself, please let us know by filing an **issue on our GitHub repository.**
-
-## Glossary
-Information about terminology and acronyms used in this documentation may be found in [GLOSSARY.md](GLOSSARY.md).
--->
-
-## Policies
-
-### Open Source Policy
-
-We adhere to the [CMS Open Source
-Policy](https://github.com/CMSGov/cms-open-source-policy). If you have any
-questions, just [shoot us an email](mailto:opensource@cms.hhs.gov).
-
-### Security and Responsible Disclosure Policy
-
-_Submit a vulnerability:_ Vulnerability reports can be submitted through [Bugcrowd](https://bugcrowd.com/cms-vdp). Reports may be submitted anonymously. If you share contact information, we will acknowledge receipt of your report within 3 business days.
-
-For more information about our Security, Vulnerability, and Responsible Disclosure Policies, see [SECURITY.md](SECURITY.md).
-
-### Software Bill of Materials (SBOM)
-
-A Software Bill of Materials (SBOM) is a formal record containing the details and supply chain relationships of various components used in building software.
-
-In the spirit of [Executive Order 14028 - Improving the Nation’s Cyber Security](https://www.gsa.gov/technology/it-contract-vehicles-and-purchasing-programs/information-technology-category/it-security/executive-order-14028), a SBOM for this repository is provided here: https://github.com/{{ cookiecutter.project_org }}/{{ cookiecutter.project_repo_name }}/network/dependencies.
-
-For more information and resources about SBOMs, visit: https://www.cisa.gov/sbom.
-
-## Public domain
-
-This project is in the public domain within the United States, and copyright and related rights in the work worldwide are waived through the [CC0 1.0 Universal public domain dedication](https://creativecommons.org/publicdomain/zero/1.0/) as indicated in [LICENSE](LICENSE).
-
-All contributions to this project will be released under the CC0 dedication. By submitting a pull request or issue, you are agreeing to comply with this waiver of copyright interest.
+The original project is in the public domain under the [CC0 1.0 Universal public domain dedication](https://creativecommons.org/publicdomain/zero/1.0/), as described in [LICENSE](LICENSE).
